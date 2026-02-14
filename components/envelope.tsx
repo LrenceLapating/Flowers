@@ -24,7 +24,7 @@ export function Envelope({ onOpened }: EnvelopeProps) {
     <AnimatePresence>
       {!isGone && (
         <motion.div
-          className="flex items-center justify-center cursor-pointer"
+          className="flex items-center justify-center cursor-pointer px-4"
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0, y: -40 }}
@@ -37,7 +37,7 @@ export function Envelope({ onOpened }: EnvelopeProps) {
             if (e.key === "Enter" || e.key === " ") handleClick()
           }}
         >
-          <div className="relative" style={{ width: 280, height: 200 }}>
+          <div className="relative w-full max-w-[280px] aspect-[1.4/1]">
             {/* Envelope glow */}
             <motion.div
               className="absolute inset-0 rounded-lg"
@@ -62,7 +62,7 @@ export function Envelope({ onOpened }: EnvelopeProps) {
               viewBox="0 0 280 200"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="relative z-[1] drop-shadow-lg"
+              className="relative z-[1] drop-shadow-lg w-full h-full"
               style={{
                 filter: "drop-shadow(0 8px 24px rgba(180, 80, 100, 0.35))",
               }}
@@ -193,7 +193,7 @@ export function Envelope({ onOpened }: EnvelopeProps) {
             {/* Hover hint */}
             {!isOpen && (
               <motion.p
-                className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-sm font-sans whitespace-nowrap"
+                className="absolute -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 text-xs sm:text-sm font-sans whitespace-nowrap"
                 style={{ color: "hsl(340, 50%, 75%)" }}
                 animate={{ opacity: [0.4, 0.8, 0.4] }}
                 transition={{

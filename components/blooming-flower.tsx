@@ -254,7 +254,7 @@ function FloatingPhotoHeart({
     <motion.div
       className="fixed"
       style={{
-        [side]: side === "left" ? 24 : 24,
+        [side]: side === "left" ? 8 : 8,
         top: `${topPercent}%`,
         width: size,
         height: size,
@@ -342,26 +342,31 @@ function FloatingPhotoHeart({
 /* ------------------------------------------------------------------ */
 export function BloomingFlower() {
   const [show, setShow] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 100)
-    return () => clearTimeout(t)
+    const checkMobile = () => setIsMobile(window.innerWidth < 640)
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('resize', checkMobile)
+    }
   }, [])
 
   if (!show) return null
 
+  const scale = isMobile ? 0.6 : 1
+
   const flowers = [
-    { uid: "c", scale: 1, baseDelay: 0, hueBase: 342, stemHeight: 180, x: 0, swayOffset: 0 },
-    { uid: "l1", scale: 0.78, baseDelay: 0.5, hueBase: 330, stemHeight: 140, x: -110, swayOffset: 1.2 },
-    { uid: "r1", scale: 0.82, baseDelay: 0.7, hueBase: 350, stemHeight: 150, x: 110, swayOffset: 0.8 },
-    { uid: "l2", scale: 0.58, baseDelay: 1.0, hueBase: 355, stemHeight: 110, x: -200, swayOffset: 2.0 },
-    { uid: "r2", scale: 0.62, baseDelay: 1.2, hueBase: 335, stemHeight: 115, x: 200, swayOffset: 1.5 },
+    { uid: "c", scale: 1 * scale, baseDelay: 0, hueBase: 342, stemHeight: 180, x: 0, swayOffset: 0 },
+    { uid: "l1", scale: 0.78 * scale, baseDelay: 0.5, hueBase: 330, stemHeight: 140, x: -110, swayOffset: 1.2 },
+    { uid: "r1", scale: 0.82 * scale, baseDelay: 0.7, hueBase: 350, stemHeight: 150, x: 110, swayOffset: 0.8 },
+    { uid: "l2", scale: 0.58 * scale, baseDelay: 1.0, hueBase: 355, stemHeight: 110, x: -200, swayOffset: 2.0 },
+    { uid: "r2", scale: 0.62 * scale, baseDelay: 1.2, hueBase: 335, stemHeight: 115, x: 200, swayOffset: 1.5 },
   ]
 
-  /*
-   * Photo hearts positioned along left & right screen edges.
-   * Replace /images/photo-X.jpg with your own photos.
-   */
   const photoHearts: {
     imageSrc: string
     side: "left" | "right"
@@ -370,15 +375,15 @@ export function BloomingFlower() {
     delay: number
     rotateY: number
   }[] = [
-    { imageSrc: "/photos/photo1.jpg", side: "left", topPercent: 12, size: 100, delay: 3.0, rotateY: -12 },
-    { imageSrc: "/photos/photo2.jpg", side: "right", topPercent: 18, size: 90, delay: 3.4, rotateY: 10 },
-    { imageSrc: "/photos/photo3.jpg", side: "left", topPercent: 52, size: 85, delay: 3.8, rotateY: -8 },
-    { imageSrc: "/photos/photo4.jpg", side: "right", topPercent: 58, size: 95, delay: 4.2, rotateY: 14 },
+    { imageSrc: "/photos/photo1.jpg", side: "left", topPercent: 12, size: isMobile ? 70 : 100, delay: 3.0, rotateY: -12 },
+    { imageSrc: "/photos/photo2.jpg", side: "right", topPercent: 18, size: isMobile ? 65 : 90, delay: 3.4, rotateY: 10 },
+    { imageSrc: "/photos/photo3.jpg", side: "left", topPercent: 52, size: isMobile ? 60 : 85, delay: 3.8, rotateY: -8 },
+    { imageSrc: "/photos/photo4.jpg", side: "right", topPercent: 58, size: isMobile ? 68 : 95, delay: 4.2, rotateY: 14 },
   ]
 
   return (
     <motion.div
-      className="relative flex flex-col items-center"
+      className="relative flex flex-col items-center px-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8 }}
@@ -387,21 +392,21 @@ export function BloomingFlower() {
       <div
         className="absolute pointer-events-none"
         style={{
-          bottom: 20, left: "50%", width: 500, height: 80, marginLeft: -250,
+          bottom: 20, left: "50%", width: isMobile ? 300 : 500, height: 80, marginLeft: isMobile ? -150 : -250,
           background: "radial-gradient(ellipse at center, hsl(345, 30%, 25%, 0.25) 0%, transparent 70%)",
           filter: "blur(20px)", zIndex: 0,
         }}
       />
 
       {/* Flowers container */}
-      <div className="relative flex items-end justify-center" style={{ height: 420, width: 500 }}>
+      <div className="relative flex items-end justify-center" style={{ height: isMobile ? 250 : 420, width: isMobile ? 300 : 500 }}>
         {flowers.map((f) => (
           <div
             key={f.uid}
             className="absolute flex"
             style={{
               left: "50%", bottom: 0,
-              transform: `translateX(calc(-50% + ${f.x}px))`,
+              transform: `translateX(calc(-50% + ${f.x * (isMobile ? 0.6 : 1)}px))`,
               alignItems: "flex-end",
               zIndex: f.uid === "c" ? 3 : f.uid.includes("1") ? 2 : 1,
             }}
@@ -420,7 +425,7 @@ export function BloomingFlower() {
 
       {/* Final message */}
       <motion.p
-        className="mt-4 font-serif text-xl whitespace-nowrap tracking-wide"
+        className="mt-3 sm:mt-4 font-serif text-base sm:text-xl whitespace-nowrap tracking-wide"
         style={{ color: "hsl(340, 50%, 75%)", zIndex: 2 }}
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}

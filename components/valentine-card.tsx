@@ -1,23 +1,35 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 
 /* ------------------------------------------------------------------ */
 /*  Config                                                            */
 /* ------------------------------------------------------------------ */
-const WORDS_PER_PAGE = 32 // ~32 words per page for elegant sizing
-const BOOK_WIDTH = 300
-const BOOK_HEIGHT = 420
+// Responsive book dimensions
+const getBookDimensions = () => {
+  if (typeof window === 'undefined') return { width: 300, height: 420 }
+  const isMobile = window.innerWidth < 640
+  return {
+    width: isMobile ? Math.min(window.innerWidth * 0.42, 200) : 300,
+    height: isMobile ? Math.min(window.innerWidth * 0.59, 280) : 420
+  }
+}
+
+const getWordsPerPage = () => {
+  if (typeof window === 'undefined') return 32
+  const isMobile = window.innerWidth < 640
+  return isMobile ? 18 : 32 // Fewer words on mobile
+}
 
 /* ------------------------------------------------------------------ */
 /*  Helper: split text into pages by word count                       */
 /* ------------------------------------------------------------------ */
-function paginateText(text: string): string[] {
+function paginateText(text: string, wordsPerPage: number): string[] {
   const words = text.split(/\s+/).filter(Boolean)
   const pages: string[] = []
-  for (let i = 0; i < words.length; i += WORDS_PER_PAGE) {
-    pages.push(words.slice(i, i + WORDS_PER_PAGE).join(" "))
+  for (let i = 0; i < words.length; i += wordsPerPage) {
+    pages.push(words.slice(i, i + wordsPerPage).join(" "))
   }
   if (pages.length === 0) pages.push("")
   return pages
@@ -152,11 +164,27 @@ export function ValentineCard({
   message = "Your message here...",
   onDone,
 }: ValentineCardProps) {
-  const pages = useMemo(() => paginateText(message), [message])
+  const [bookDims, setBookDims] = useState({ width: 300, height: 420 })
+  const [wordsPerPage, setWordsPerPage] = useState(32)
+  
+  useEffect(() => {
+    const updateDims = () => {
+      setBookDims(getBookDimensions())
+      setWordsPerPage(getWordsPerPage())
+    }
+    updateDims()
+    window.addEventListener('resize', updateDims)
+    return () => window.removeEventListener('resize', updateDims)
+  }, [])
+
+  const pages = useMemo(() => paginateText(message, wordsPerPage), [message, wordsPerPage])
   const totalPages = pages.length
   const [currentPage, setCurrentPage] = useState(0)
   const [flippingPage, setFlippingPage] = useState<number | null>(null)
   const [flipDir, setFlipDir] = useState<"forward" | "backward">("forward")
+
+  const BOOK_WIDTH = bookDims.width
+  const BOOK_HEIGHT = bookDims.height
 
   const isLastPage = currentPage === totalPages - 1
   const isFirstPage = currentPage === 0
@@ -183,7 +211,7 @@ export function ValentineCard({
 
   return (
     <motion.div
-      className="flex flex-col items-center gap-6"
+      className="flex flex-col items-center gap-4 sm:gap-6 px-4"
       initial={{ opacity: 0, scale: 0.6, rotateY: -40 }}
       animate={{ opacity: 1, scale: 1, rotateY: 0 }}
       exit={{ opacity: 0, scale: 0.9 }}
@@ -265,7 +293,7 @@ export function ValentineCard({
             <>
               <motion.svg
                 viewBox="0 0 80 72"
-                className="w-16 mb-5"
+                className="w-12 sm:w-16 mb-4 sm:mb-5"
                 animate={{ scale: [1, 1.06, 1] }}
                 transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
               >
@@ -276,17 +304,17 @@ export function ValentineCard({
                 />
               </motion.svg>
               <h2
-                className="font-serif text-2xl font-bold tracking-wide text-center text-balance"
+                className="font-serif text-lg sm:text-2xl font-bold tracking-wide text-center text-balance px-2"
                 style={{ color: "#8b2e4a" }}
               >
                 Happy Valentine&apos;s Day
               </h2>
               <div
-                className="w-16 h-px mt-4"
+                className="w-12 sm:w-16 h-px mt-3 sm:mt-4"
                 style={{ background: "linear-gradient(90deg, transparent, #c2546b, transparent)" }}
               />
               <p
-                className="text-xs font-sans mt-4 italic"
+                className="text-[10px] sm:text-xs font-sans mt-3 sm:mt-4 italic"
                 style={{ color: "#b8a090" }}
               >
                 A letter for you
@@ -339,10 +367,10 @@ export function ValentineCard({
             />
 
             {/* Content */}
-            <div className="relative flex flex-col h-full px-8 py-8">
+            <div className="relative flex flex-col h-full px-6 sm:px-8 py-6 sm:py-8">
               <p
                 key={currentPage}
-                className="font-sans text-base leading-relaxed flex-1"
+                className="font-sans text-xs sm:text-base leading-relaxed flex-1"
                 style={{ color: "#5a3a2e", lineHeight: 1.8 }}
               >
                 {pages[currentPage]}
@@ -350,7 +378,7 @@ export function ValentineCard({
 
               {/* Page number */}
               <p
-                className="text-xs font-sans text-center mt-4"
+                className="text-[10px] sm:text-xs font-sans text-center mt-3 sm:mt-4"
                 style={{ color: "#b8a090" }}
               >
                 {currentPage + 1} / {totalPages}
@@ -417,12 +445,12 @@ export function ValentineCard({
       </div>
 
       {/* Navigation controls */}
-      <div className="flex items-center gap-4 mt-2">
+      <div className="flex items-center gap-3 sm:gap-4 mt-2">
         {/* Back button */}
         <motion.button
           onClick={flipBackward}
           disabled={isFirstPage || flippingPage !== null}
-          className="px-5 py-2.5 rounded-full font-sans text-sm cursor-pointer border-none outline-none disabled:opacity-30 disabled:cursor-not-allowed"
+          className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full font-sans text-xs sm:text-sm cursor-pointer border-none outline-none disabled:opacity-30 disabled:cursor-not-allowed"
           style={{
             background: "linear-gradient(135deg, rgba(194, 84, 107, 0.15), rgba(194, 84, 107, 0.08))",
             color: "hsl(340, 50%, 75%)",
@@ -438,7 +466,7 @@ export function ValentineCard({
         {isLastPage ? (
           <motion.button
             onClick={onDone}
-            className="px-8 py-2.5 rounded-full font-sans text-sm cursor-pointer border-none outline-none"
+            className="px-6 sm:px-8 py-2 sm:py-2.5 rounded-full font-sans text-xs sm:text-sm cursor-pointer border-none outline-none"
             style={{
               background: "linear-gradient(135deg, #c2546b 0%, #d4728a 50%, #c2546b 100%)",
               color: "#fff",
@@ -458,7 +486,7 @@ export function ValentineCard({
           <motion.button
             onClick={flipForward}
             disabled={flippingPage !== null}
-            className="px-5 py-2.5 rounded-full font-sans text-sm cursor-pointer border-none outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full font-sans text-xs sm:text-sm cursor-pointer border-none outline-none disabled:opacity-50 disabled:cursor-not-allowed"
             style={{
               background: "linear-gradient(135deg, #c2546b 0%, #d4728a 50%, #c2546b 100%)",
               color: "#fff",
